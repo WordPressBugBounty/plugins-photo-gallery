@@ -738,14 +738,14 @@ class BWGViewGalleryBox {
               $params['watermark_link'] = urldecode($params['watermark_link']);
               if ($params['watermark_type'] == 'image') {
               ?>
-              <a class="bwg-a" href="<?php echo esc_js($params['watermark_link']); ?>" target="_blank">
+              <a class="bwg-a" href="<?php echo esc_url($params['watermark_link']); ?>" target="_blank">
                 <img class="bwg_watermark_image bwg_watermark" src="<?php echo esc_url($params['watermark_url']); ?>" />
               </a>
               <?php
               }
               elseif ($params['watermark_type'] == 'text') {
               ?>
-              <a class="bwg_none_selectable bwg_watermark_text bwg_watermark" target="_blank" href="<?php echo esc_js($params['watermark_link']); ?>"><?php echo urldecode($params['watermark_text']); ?></a>
+              <a class="bwg_none_selectable bwg_watermark_text bwg_watermark" target="_blank" href="<?php echo esc_url($params['watermark_link']); ?>"><?php echo esc_html(urldecode($params['watermark_text'])); ?></a>
               <?php
               }
               ?>

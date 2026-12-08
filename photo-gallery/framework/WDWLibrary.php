@@ -3427,6 +3427,9 @@ class WDWLibrary {
       elseif ( preg_match( '/_sort_by$/', $key ) || $key === 'sort_by' ) {
         $value = self::sanitize_image_sort_column( $value );
       }
+      elseif ( $key === 'watermark_link' || $key === 'watermark_url' ) {
+        $value = self::sanitize_shortcode_url( $value );
+      }
       $sanitized .= ' ' . $key . '="' . self::escape_shortcode_attribute_value( $value ) . '"';
     }
 
@@ -3442,6 +3445,30 @@ class WDWLibrary {
    */
   public static function escape_shortcode_attribute_value( $value ) {
     return str_replace( array( '"', "\0" ), '', (string) $value );
+  }
+
+  /**
+   * Drop shortcode URL values whose scheme is not allowed (e.g. javascript:), including percent-encoded forms.
+   *
+   * @param string $value
+   *
+   * @return string
+   */
+  public static function sanitize_shortcode_url( $value ) {
+    $value = (string) $value;
+    $decoded = $value;
+    for ( $i = 0; $i < 3; $i++ ) {
+      if ( $decoded === '' || ( strpos( $decoded, ':' ) !== FALSE && esc_url_raw( $decoded ) === '' ) ) {
+        return '';
+      }
+      $next = rawurldecode( $decoded );
+      if ( $next === $decoded ) {
+        break;
+      }
+      $decoded = $next;
+    }
+
+    return $value;
   }
 
   /**

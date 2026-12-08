@@ -377,21 +377,21 @@ class ShortcodeView_bwg extends AdminView_bwg {
                   <div class="wd-box-content wd-width-100" id="tr_watermark_link">
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_link"><?php _e('Advertisement link', 'photo-gallery'); ?></label>
-                      <input type="text" id="watermark_link" name="watermark_link" value="<?php echo BWG()->options->watermark_link; ?>" />
+                      <input type="text" id="watermark_link" name="watermark_link" value="<?php echo esc_url(BWG()->options->watermark_link); ?>" />
                       <p class="description"><?php _e("Provide the link to be added to advertisement on images.", 'photo-gallery'); ?>, e.g. http://www.example.com</p>
                     </div>
                   </div>
                   <div class="wd-box-content wd-width-100" id="tr_watermark_url">
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_url"><?php _e('Advertisement URL', 'photo-gallery'); ?></label>
-                      <input type="text" id="watermark_url" name="watermark_url" value="<?php echo BWG()->options->watermark_url; ?>" />
+                      <input type="text" id="watermark_url" name="watermark_url" value="<?php echo esc_url(BWG()->options->watermark_url); ?>" />
                       <p class="description"><?php _e("Provide the absolute URL of the image you would like to use as advertisement.", 'photo-gallery'); ?></p>
                     </div>
                   </div>
                   <div class="wd-box-content wd-width-100" id="tr_watermark_text">
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_text"><?php _e('Advertisement text', 'photo-gallery'); ?></label>
-                      <input type="text" name="watermark_text" id="watermark_text" value="<?php echo BWG()->options->watermark_text; ?>" />
+                      <input type="text" name="watermark_text" id="watermark_text" value="<?php echo esc_attr(BWG()->options->watermark_text); ?>" />
                       <p class="description"><?php _e("Write the text to add to images as advertisement.", 'photo-gallery'); ?></p>
                     </div>
                   </div>
@@ -407,7 +407,7 @@ class ShortcodeView_bwg extends AdminView_bwg {
                         $watermark_font_families = $is_google_fonts ? $google_fonts : $watermark_fonts;
                         foreach ( $watermark_font_families as $key => $watermark_font ) {
                           ?>
-                          <option value="<?php echo $watermark_font; ?>" <?php echo (BWG()->options->watermark_font == $watermark_font) ? 'selected="selected"' : ''; ?>><?php echo $watermark_font; ?></option>
+                          <option value="<?php echo esc_attr($watermark_font); ?>" <?php echo (BWG()->options->watermark_font == $watermark_font) ? 'selected="selected"' : ''; ?>><?php echo esc_html($watermark_font); ?></option>
                           <?php
                         }
                         ?>
@@ -425,7 +425,7 @@ class ShortcodeView_bwg extends AdminView_bwg {
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_font_size"><?php _e('Advertisement font size', 'photo-gallery'); ?></label>
                       <div class="bwg-flex">
-                        <input type="text" name="watermark_font_size" id="watermark_font_size" value="<?php echo BWG()->options->watermark_font_size; ?>" class="spider_int_input" /><span>px</span>
+                        <input type="text" name="watermark_font_size" id="watermark_font_size" value="<?php echo esc_attr(BWG()->options->watermark_font_size); ?>" class="spider_int_input" /><span>px</span>
                       </div>
                       <p class="description"><?php _e("Specify the font size of the advertisement text.", 'photo-gallery'); ?></p>
                     </div>
@@ -434,8 +434,8 @@ class ShortcodeView_bwg extends AdminView_bwg {
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_width"><?php _e('Advertisement dimensions', 'photo-gallery'); ?></label>
                       <div class="bwg-flex">
-                        <input type="text" name="watermark_width" id="watermark_width" value="<?php echo BWG()->options->watermark_width; ?>" class="spider_int_input" /><span>x</span>
-                        <input type="text" name="watermark_height" id="watermark_height" value="<?php echo BWG()->options->watermark_height; ?>" class="spider_int_input" /><span>px</span>
+                        <input type="text" name="watermark_width" id="watermark_width" value="<?php echo esc_attr(BWG()->options->watermark_width); ?>" class="spider_int_input" /><span>x</span>
+                        <input type="text" name="watermark_height" id="watermark_height" value="<?php echo esc_attr(BWG()->options->watermark_height); ?>" class="spider_int_input" /><span>px</span>
                       </div>
                       <p class="description"><?php _e("Select the dimensions of the advertisement image.", 'photo-gallery'); ?></p>
                     </div>
@@ -443,7 +443,7 @@ class ShortcodeView_bwg extends AdminView_bwg {
                   <div class="wd-box-content wd-width-100" id="tr_watermark_color">
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_color"><?php _e('Advertisement color', 'photo-gallery'); ?></label>
-                      <input type="text" name="watermark_color" id="watermark_color" value="<?php echo BWG()->options->watermark_color; ?>" class="jscolor" />
+                      <input type="text" name="watermark_color" id="watermark_color" value="<?php echo esc_attr(BWG()->options->watermark_color); ?>" class="jscolor" />
                       <p class="description"><?php _e("Choose the color for the advertisement text on images.", 'photo-gallery'); ?></p>
                     </div>
                   </div>
@@ -453,7 +453,7 @@ class ShortcodeView_bwg extends AdminView_bwg {
                     <div class="wd-group">
                       <label class="wd-label" for="watermark_opacity"><?php _e('Advertisement opacity', 'photo-gallery'); ?></label>
                       <div class="bwg-flex">
-                        <input type="text" name="watermark_opacity" id="watermark_opacity" value="<?php echo BWG()->options->watermark_opacity; ?>" class="spider_int_input" /><span>%</span>
+                        <input type="text" name="watermark_opacity" id="watermark_opacity" value="<?php echo esc_attr(BWG()->options->watermark_opacity); ?>" class="spider_int_input" /><span>%</span>
                       </div>
                       <p class="description"><?php echo __("Specify the opacity of the advertisement. The value must be between 0 to 100.", 'photo-gallery'); ?></p>
                     </div>
