@@ -94,11 +94,11 @@ class AddTagsView_bwg extends AdminView_bwg {
                        name="check[<?php echo $row->id; ?>]"
                        onclick="spider_check_all(this)"
                        data-id="<?php echo $row->id; ?>"
-                       data-name="<?php echo $row->name; ?>" />
+                       data-name="<?php echo esc_attr($row->name); ?>" />
               </th>
               <td class="column-primary column-title" data-colname="<?php _e('Name', 'photo-gallery'); ?>">
-                <a class="cursor-pointer" onclick="<?php echo $image_id ? 'window.parent.bwg_add_tag(\'' . $image_id . '\', [\'' . $row->id . '\'],[\'' . htmlspecialchars(addslashes($row->name)) . '\'])' : 'bwg_bulk_add_tags(\'' . $row->id . '\', \'' . 'add' . '\')'; ?>;" id="a_<?php echo $row->id; ?>">
-                  <?php echo $row->name; ?>
+                <a class="cursor-pointer" onclick="<?php echo $image_id ? 'window.parent.bwg_add_tag(\'' . $image_id . '\', [\'' . $row->id . '\'],[\'' . esc_js($row->name) . '\'])' : 'bwg_bulk_add_tags(\'' . $row->id . '\', \'' . 'add' . '\')'; ?>;" id="a_<?php echo $row->id; ?>">
+                  <?php echo esc_html($row->name); ?>
                 </a>
               </td>
             </tr>
