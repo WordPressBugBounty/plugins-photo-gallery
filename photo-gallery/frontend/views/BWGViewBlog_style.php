@@ -134,7 +134,7 @@ class BWGViewBlog_style extends BWGViewSite {
                 <?php
               }
               if (($params['popup_enable_comment'] or $params['popup_enable_facebook'] or $params['popup_enable_twitter'] or $params['popup_enable_pinterest'] or $params['popup_enable_tumblr']) and ($params['popup_enable_ctrl_btn'])) {
-                $current_url = WDWLibrary::get('current_url', isset($_SERVER['REQUEST_URI']) ? sanitize_url($_SERVER['REQUEST_URI']) : '', 'sanitize_url');
+                $current_url = WDWLibrary::encode_url_brackets(WDWLibrary::get('current_url', WDWLibrary::get_request_uri(), 'sanitize_url'));
                 $share_url = add_query_arg(array(
                                              'gallery_id' => $params['gallery_id'],
                                              'image_id' => $image_row->id,

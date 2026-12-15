@@ -99,6 +99,32 @@ class WDWLibrary {
   }
 
   /**
+   * Percent-encode shortcode brackets in a URL.
+   *
+   * Gallery markup rendered by Elementor or a block is scanned again by
+   * do_shortcode(), and esc_url() leaves brackets raw in a root-relative
+   * URL containing "//", so request-derived URLs must not keep them.
+   *
+   * @param string $url
+   *
+   * @return string
+   */
+  public static function encode_url_brackets( $url ) {
+    return str_replace(array( '[', ']' ), array( '%5B', '%5D' ), (string) $url);
+  }
+
+  /**
+   * Sanitized REQUEST_URI that cannot carry shortcode syntax.
+   *
+   * @return string
+   */
+  public static function get_request_uri() {
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+
+    return self::encode_url_brackets($request_uri);
+  }
+
+  /**
    * Generate message container  by message id or directly by message.
    *
    * @param int $message_id

@@ -19,6 +19,7 @@ class AddTagsView_bwg extends AdminView_bwg {
                                           'bwg_width' => '785',
                                           'bwg_height' => '550',
                                           'TB_iframe' => '1',
+                                          BWG()->nonce => WDWLibrary::get(BWG()->nonce),
                                         ), admin_url('admin-ajax.php'));
     echo $this->body($params);
     // Pass the content to form.
@@ -36,6 +37,48 @@ class AddTagsView_bwg extends AdminView_bwg {
   }
 
   /**
+   * Saved images use a numeric id. Images not yet saved use pr_<digits>.
+   * Every other value is treated as "no image" so it cannot be reflected.
+   *
+   * @param mixed $image_id
+   * @return string
+   */
+  private function sanitize_image_id( $image_id ) {
+    $image_id = is_scalar($image_id) ? (string) $image_id : '';
+    if ( preg_match('/^(?:pr_)?(?:0|[1-9][0-9]*)$/', $image_id) ) {
+      return $image_id;
+    }
+    return '0';
+  }
+
+  /**
+   * Build an onclick handler safe to place in an HTML attribute.
+   * Values are JSON-encoded, then the whole call is attribute-escaped.
+   *
+   * @param string $callback
+   * @param array  $args
+   * @return string
+   */
+  private function onclick_js( $callback, $args ) {
+    $encoded = array();
+    foreach ( $args as $arg ) {
+      if ( is_array($arg) ) {
+        $items = array();
+        foreach ( $arg as $item ) {
+          $json = wp_json_encode((string) $item);
+          $items[] = (false === $json) ? '""' : $json;
+        }
+        $encoded[] = '[' . implode(',', $items) . ']';
+      }
+      else {
+        $json = wp_json_encode((string) $arg);
+        $encoded[] = (false === $json) ? '""' : $json;
+      }
+    }
+    return esc_attr($callback . '(' . implode(',', $encoded) . ')');
+  }
+
+  /**
    * Generate page body.
    *
    * @param $params
@@ -44,14 +87,9 @@ class AddTagsView_bwg extends AdminView_bwg {
 	  ?>
 	<div class="wd-table-container">
 		<?php
-        //for newly added images, id starts with pr_
-        //if Select all checked, id equal to 0
-        //for other cases id must be positive number
-        if ( strpos(WDWLibrary::get('image_id', 0), 'pr_') > -1 ) {
-          $image_id = WDWLibrary::get('image_id', 0);
-        } else {
-          $image_id = WDWLibrary::get('image_id', 0, 'intval');
-        }
+        // Newly added images use pr_<digits>. Select-all uses 0.
+        // Saved images use a positive integer. Reject every other value.
+        $image_id = $this->sanitize_image_id(WDWLibrary::get('image_id', 0));
     echo $this->title( array(
                'title' => $params['page_title'],
                'title_class' => 'wd-header',
@@ -97,7 +135,7 @@ class AddTagsView_bwg extends AdminView_bwg {
                        data-name="<?php echo esc_attr($row->name); ?>" />
               </th>
               <td class="column-primary column-title" data-colname="<?php _e('Name', 'photo-gallery'); ?>">
-                <a class="cursor-pointer" onclick="<?php echo $image_id ? 'window.parent.bwg_add_tag(\'' . $image_id . '\', [\'' . $row->id . '\'],[\'' . esc_js($row->name) . '\'])' : 'bwg_bulk_add_tags(\'' . $row->id . '\', \'' . 'add' . '\')'; ?>;" id="a_<?php echo $row->id; ?>">
+                <a class="cursor-pointer" onclick="<?php echo $image_id ? $this->onclick_js('window.parent.bwg_add_tag', array($image_id, array($row->id), array($row->name))) : $this->onclick_js('bwg_bulk_add_tags', array($row->id, 'add')); ?>" id="a_<?php echo $row->id; ?>">
                   <?php echo esc_html($row->name); ?>
                 </a>
               </td>
@@ -117,8 +155,8 @@ class AddTagsView_bwg extends AdminView_bwg {
 	<div class="media-frame-toolbar">
 		<div class="media-toolbar">
 		  <div class="media-toolbar-primary search-form">
-            <button class="button media-button button button-large media-button-insert" type="button" onclick="<?php echo $image_id ? 'bwg_remove_tags(\'' . $image_id . '\')' : 'bwg_bulk_add_tags(\'' . '' . '\',\'' . 'remove' . '\')'; ?>"><?php _e('Remove from image', 'photo-gallery'); ?></button>
-			<button class="button media-button button-primary button-large media-button-insert" type="button" onclick="<?php echo $image_id ? 'bwg_add_tags(\'' . $image_id . '\')' : 'bwg_bulk_add_tags(\'' . '' . '\',\'' . 'add' . '\')'; ?>"><?php _e('Add to image', 'photo-gallery'); ?></button>
+            <button class="button media-button button button-large media-button-insert" type="button" onclick="<?php echo $image_id ? $this->onclick_js('bwg_remove_tags', array($image_id)) : $this->onclick_js('bwg_bulk_add_tags', array('', 'remove')); ?>"><?php _e('Remove from image', 'photo-gallery'); ?></button>
+			<button class="button media-button button-primary button-large media-button-insert" type="button" onclick="<?php echo $image_id ? $this->onclick_js('bwg_add_tags', array($image_id)) : $this->onclick_js('bwg_bulk_add_tags', array('', 'add')); ?>"><?php _e('Add to image', 'photo-gallery'); ?></button>
 		  </div>
 		</div>
 	</div>

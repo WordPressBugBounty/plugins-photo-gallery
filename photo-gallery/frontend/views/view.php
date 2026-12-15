@@ -98,7 +98,7 @@ class BWGViewSite {
          data-scroll="<?php echo esc_attr($params['need_scroll']); ?>"
          data-gallery-type="<?php echo esc_attr($params['gallery_type']); ?>"
          data-gallery-view-type="<?php echo esc_attr($params['gallery_view_type']); ?>"
-         data-current-url="<?php echo esc_url(addslashes(urldecode($params_array['current_url']))); ?>"
+         data-current-url="<?php echo esc_url(WDWLibrary::encode_url_brackets(addslashes(urldecode($params_array['current_url'])))); ?>"
          data-lightbox-url="<?php echo esc_url(addslashes(add_query_arg($params_array, admin_url('admin-ajax.php')))); ?>"
          data-gallery-id="<?php echo esc_attr($params_array['gallery_id']); ?>"
          data-popup-width="<?php echo esc_attr($params["popup_width"]); ?>"
@@ -843,9 +843,11 @@ class BWGViewSite {
               $last_page = "last-page disabled";
             }
 
-            $REQUEST_URI = isset($_SERVER['REQUEST_URI']) ? sanitize_url($_SERVER['REQUEST_URI']) : '';
+            $REQUEST_URI = WDWLibrary::get_request_uri();
             $REQUEST_URI_first = add_query_arg(array( "page_number_" . $current_view => 1 ), $REQUEST_URI);
             $REQUEST_URI_prev =  add_query_arg(array( "page_number_" . $current_view => $page_number - 1 ), $REQUEST_URI);
+            $REQUEST_URI_next = add_query_arg(array( "page_number_" . $current_view => $page_number + 1 ), $REQUEST_URI);
+            $REQUEST_URI_last = add_query_arg(array( "page_number_" . $current_view => $items_county ), $REQUEST_URI);
             ?>
             <span class="pagination-links_<?php echo esc_attr($current_view); ?> pagination-links" data-pages-count="<?php echo esc_attr($items_county); ?>">
               <span class="pagination-links_col1">
@@ -860,8 +862,8 @@ class BWGViewSite {
 										</span>
 							</span>
               <span class="pagination-links_col3">
-                <a class="bwg-a <?php echo esc_html($next_page) ?>" title="<?php echo esc_html__('Go to the next page', 'photo-gallery'); ?>" <?php echo (($enable_dynamic_url || $enable_seo) && $page_number + 1 <= $items_county) ? 'href="' . esc_url(add_query_arg(array( "page_number_" . $current_view => $page_number + 1 ), $_SERVER['REQUEST_URI'])) . '"' : ""; ?>><?php echo esc_html($next_button); ?></a>
-                <a class="bwg-a <?php echo esc_html($last_page) ?>" title="<?php echo esc_html__('Go to the last page', 'photo-gallery'); ?>" <?php echo (($enable_dynamic_url || $enable_seo) && $page_number < $items_county) ? 'href="' . esc_url(add_query_arg(array( "page_number_" . $current_view => $items_county ), $_SERVER['REQUEST_URI'])) . '"' : ""; ?>><?php echo esc_html($last_button); ?></a>
+                <a class="bwg-a <?php echo esc_html($next_page) ?>" title="<?php echo esc_html__('Go to the next page', 'photo-gallery'); ?>" <?php echo (($enable_dynamic_url || $enable_seo) && $page_number + 1 <= $items_county) ? 'href="' . esc_url($REQUEST_URI_next) . '"' : ""; ?>><?php echo esc_html($next_button); ?></a>
+                <a class="bwg-a <?php echo esc_html($last_page) ?>" title="<?php echo esc_html__('Go to the last page', 'photo-gallery'); ?>" <?php echo (($enable_dynamic_url || $enable_seo) && $page_number < $items_county) ? 'href="' . esc_url($REQUEST_URI_last) . '"' : ""; ?>><?php echo esc_html($last_button); ?></a>
               </span>
 						</span>
 						<?php
@@ -1027,13 +1029,14 @@ class BWGViewSite {
     unset($query[$param]);
     $s_url = sanitize_url($_SERVER["PHP_SELF"]);
     if ( isset($_SERVER["REQUEST_URI"]) ) {
-      $r_url = explode("?", sanitize_url($_SERVER["REQUEST_URI"]));
+      $r_url = explode("?", WDWLibrary::get_request_uri());
       if ( isset($r_url[0]) ) {
         $s_url = $r_url[0];
       }
     }
     $pieces['query'] = http_build_query($query);
-    $href = add_query_arg($query, $s_url);
+    // parse_str() decoded the query and add_query_arg() does not re-encode it.
+    $href = WDWLibrary::encode_url_brackets(add_query_arg($query, $s_url));
 
     return $href;
   }

@@ -96,7 +96,7 @@ class BWGViewAlbum_extended_preview extends BWGViewSite {
           echo WDWLibrary::message(__('No results found.', 'photo-gallery'), 'wd_error');
         }
         foreach ( $params['album_gallery_rows']['rows'] as $row ) {
-          $REQUEST_URI = isset($_SERVER['REQUEST_URI']) ? sanitize_url($_SERVER['REQUEST_URI']) : '';
+          $REQUEST_URI = WDWLibrary::get_request_uri();
           $href = add_query_arg( array(
                                   "type_" . $bwg => $row->def_type,
                                   "album_gallery_id_" . $bwg => (($params['album_gallery_id'] != 0) ? $row->alb_gal_id : $row->id),

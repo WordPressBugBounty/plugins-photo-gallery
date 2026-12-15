@@ -36,10 +36,25 @@ class AddTagsController_bwg {
       if ( $task != 'display' ) {
         check_admin_referer(BWG()->nonce, BWG()->nonce);
       }
+      else {
+        $this->verify_display_nonce();
+      }
       $this->$task();
     }
     else {
+      // Default task is display. The gallery screen already appends this nonce.
+      $this->verify_display_nonce();
       $this->display();
+    }
+  }
+
+  /**
+   * The tags popup is admin HTML. Require the nonce created for this screen
+   * so a crafted link cannot be opened just by knowing the ajax action.
+   */
+  private function verify_display_nonce() {
+    if ( !WDWLibrary::verify_nonce('addTags_' . BWG()->prefix) ) {
+      die('Sorry, your nonce did not verify.');
     }
   }
 
